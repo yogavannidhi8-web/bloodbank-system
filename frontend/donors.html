@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Registry - Blood Bank Automation</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="crt-container">
+        <div class="vignette"></div>
+        
+        <div class="app-layout">
+            <!-- HEADER -->
+            <header class="app-header">
+                <div class="logo-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="rgba(139, 30, 63, 0.4)"></path>
+                        <path d="M12 6V18M6 12H18" stroke="#e85a85" stroke-width="2"></path>
+                    </svg>
+                    <div class="logo-text">
+                        <h1>BLOOD CONSOLE</h1>
+                        <span>HOSPITAL BANK SYSTEM</span>
+                    </div>
+                </div>
+                
+                <nav class="nav-menu">
+                    <a href="/dashboard" class="nav-item">
+                        <span>DASHBOARD</span>
+                    </a>
+                    <a href="/donors" class="nav-item active">
+                        <span>DONORS</span>
+                    </a>
+                    <a href="/recipients" class="nav-item">
+                        <span>RECIPIENTS</span>
+                    </a>
+                    <a href="/transactions" class="nav-item">
+                        <span>TRANSACTIONS</span>
+                    </a>
+                </nav>
+                
+                <div class="admin-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span id="active-user-name">ADMIN</span>
+                    <button id="logout-btn" class="logout-btn" title="End Session">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- MAIN AREA -->
+            <main class="main-content">
+                <!-- Real-Time Alerts banner injected here -->
+                <div id="low-stock-alert-container"></div>
+                
+                <!-- Donor Panels -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Donor Profile Registry</h3>
+                        <button id="add-donor-btn" class="btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <line x1="20" y1="8" x2="20" y2="14"></line>
+                                <line x1="17" y1="11" x2="23" y2="11"></line>
+                            </svg>
+                            Register New Donor
+                        </button>
+                    </div>
+                    
+                    <!-- Search Row -->
+                    <div class="search-bar-row">
+                        <input type="text" id="search-input" class="form-input" placeholder="Search by Donor Full Name...">
+                        <select id="filter-blood-group" class="form-select" style="max-width: 200px;">
+                            <option value="">All Blood Groups</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Tables -->
+                    <div class="table-container">
+                        <table class="retro-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Blood Group</th>
+                                    <th>DOB</th>
+                                    <th>Gender</th>
+                                    <th>Phone / Email</th>
+                                    <th>Last Donation</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donors-table-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL Backdrops -->
+    <div id="donor-modal" class="modal-backdrop">
+        <div class="modal-panel">
+            <div class="panel" style="margin-bottom: 0;">
+                <div class="panel-header">
+                    <h3 class="panel-title" id="modal-title">Register Donor Profile</h3>
+                    <button class="btn btn-secondary" id="close-modal-btn" style="font-size: 0.9rem; padding: 4px 10px;">X</button>
+                </div>
+                
+                <form id="donor-form">
+                    <input type="hidden" id="edit-donor-id">
+                    
+                    <div class="form-group">
+                        <label for="donor-name" class="form-label">Full Name</label>
+                        <input type="text" id="donor-name" class="form-input" required placeholder="e.g. John Doe">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label for="donor-dob" class="form-label">Date of Birth</label>
+                            <input type="date" id="donor-dob" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="donor-gender" class="form-label">Gender</label>
+                            <select id="donor-gender" class="form-select" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label for="donor-bg" class="form-label">Blood Group</label>
+                            <select id="donor-bg" class="form-select" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="eligibility-container" style="display: none;">
+                            <label for="donor-eligibility" class="form-label">Donor Eligibility</label>
+                            <select id="donor-eligibility" class="form-select">
+                                <option value="1">Eligible / Active</option>
+                                <option value="0">Temporary Hold</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label for="donor-phone" class="form-label">Contact Phone</label>
+                            <input type="tel" id="donor-phone" class="form-input" placeholder="+91 99999-99999">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="donor-email" class="form-label">Email Address</label>
+                            <input type="email" id="donor-email" class="form-input" placeholder="john@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="donor-address" class="form-label">Physical Address</label>
+                        <input type="text" id="donor-address" class="form-input" placeholder="Street, City, ZIP">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="donor-notes" class="form-label">Medical Screening Notes</label>
+                        <textarea id="donor-notes" class="form-textarea" placeholder="Note allergies, medications, iron counts..."></textarea>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 15px;">
+                        <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+                        <button type="submit" class="btn" id="save-donor-btn">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- App scripts -->
+    <script src="/js/app.js"></script>
+    <script src="/js/donors.js"></script>
+</body>
+</html>

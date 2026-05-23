@@ -1,0 +1,852 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=VT323&display=swap');
+
+:root {
+    /* Red wine cohesive color palette */
+    --wine-darkest: #120509;
+    --wine-dark: #1f0b11;
+    --wine-card: #2d0f19;
+    --wine-mid: #5c182a;
+    --wine-accent: #8b1e3f;
+    --wine-light: #c44569;
+    --wine-glow: #e85a85;
+    
+    --cream: #f4ebd9;
+    --cream-dim: #bdae95;
+    --gold: #d4af37;
+    --gold-glow: rgba(212, 175, 55, 0.4);
+    
+    --font-mono: 'VT323', monospace;
+    --font-body: 'IBM Plex Mono', monospace;
+    
+    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --crt-glow: 0 0 10px rgba(232, 90, 133, 0.4);
+    --crt-glow-strong: 0 0 20px rgba(232, 90, 133, 0.8);
+}
+
+/* ============================================================================
+   CRT & NOISE EFFECT STYLES
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--wine-darkest);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Base CRT grain and overlay container */
+.crt-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Dynamic film grain */
+.crt-container::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+    opacity: 0.85;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Scanlines and flicker */
+.crt-container::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    background-size: 100% 4px, 6px 100%;
+    z-index: 9998;
+    pointer-events: none;
+    animation: crt-flicker 0.15s infinite;
+}
+
+/* Vignette shading around edges */
+.vignette {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8);
+    z-index: 9997;
+    pointer-events: none;
+}
+
+@keyframes crt-flicker {
+    0% { opacity: 0.99; }
+    50% { opacity: 1; }
+    100% { opacity: 0.99; }
+}
+
+/* ============================================================================
+   TYPOGRAPHY & UTILITIES
+   ============================================================================ */
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--cream);
+    text-shadow: var(--crt-glow);
+}
+
+.text-glow {
+    text-shadow: var(--crt-glow-strong);
+    color: var(--wine-glow);
+}
+
+.text-gold {
+    color: var(--gold);
+    text-shadow: 0 0 8px var(--gold-glow);
+}
+
+a {
+    color: var(--wine-light);
+    text-decoration: none;
+    transition: var(--transition-smooth);
+}
+
+a:hover {
+    color: var(--wine-glow);
+    text-shadow: var(--crt-glow);
+}
+
+/* Custom retro scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--wine-darkest);
+    border-left: 2px solid var(--wine-mid);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--wine-mid);
+    border: 1px solid var(--wine-light);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--wine-accent);
+}
+
+/* ============================================================================
+   LAYOUT COMPONENTS (NAV & HEADER)
+   ============================================================================ */
+
+.app-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 20px;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 2px solid var(--wine-mid);
+    background-color: var(--wine-card);
+    padding: 15px 25px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    box-shadow: var(--crt-glow), inset 0 0 15px rgba(0, 0, 0, 0.4);
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-icon {
+    font-size: 2.2rem;
+    color: var(--wine-glow);
+    animation: heartbeat 1.5s infinite;
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.15); }
+    70% { transform: scale(1); }
+}
+
+.logo-text h1 {
+    font-size: 2rem;
+}
+
+.logo-text span {
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    color: var(--cream-dim);
+    letter-spacing: 1px;
+}
+
+.nav-menu {
+    display: flex;
+    gap: 15px;
+}
+
+.nav-item {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    padding: 6px 16px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-item.active {
+    border-color: var(--wine-light);
+    background-color: var(--wine-accent);
+    color: var(--cream);
+    text-shadow: var(--crt-glow);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+.nav-item:hover:not(.active) {
+    background-color: rgba(139, 30, 63, 0.3);
+    border-color: var(--wine-mid);
+}
+
+.admin-badge {
+    font-size: 0.9rem;
+    padding: 5px 12px;
+    border: 1px solid var(--wine-mid);
+    background-color: rgba(18, 5, 9, 0.6);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logout-btn {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--wine-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: var(--transition-smooth);
+}
+
+.logout-btn:hover {
+    color: #ff4757;
+    text-shadow: 0 0 5px rgba(255, 71, 87, 0.5);
+}
+
+/* ============================================================================
+   MAIN CONTENT AREA
+   ============================================================================ */
+
+.main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+/* ============================================================================
+   RETRO PANEL / CARD SYSTEM
+   ============================================================================ */
+
+.panel {
+    background-color: var(--wine-card);
+    border: 2px solid var(--wine-mid);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    transition: var(--transition-smooth);
+}
+
+.panel:hover {
+    border-color: var(--wine-light);
+}
+
+.panel-header {
+    border-bottom: 1px solid var(--wine-mid);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-title {
+    font-size: 1.5rem;
+}
+
+/* ============================================================================
+   FORMS & INPUTS (RETRO CONSOLE STYLING)
+   ============================================================================ */
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--cream-dim);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+
+.form-input, .form-select, .form-textarea {
+    width: 100%;
+    background-color: var(--wine-darkest);
+    border: 1px solid var(--wine-mid);
+    color: var(--cream);
+    font-family: var(--font-body);
+    padding: 10px 12px;
+    border-radius: 3px;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--wine-light);
+    box-shadow: 0 0 8px rgba(232, 90, 133, 0.3);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Retro buttons */
+.btn {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    padding: 8px 20px;
+    border: 1px solid var(--wine-light);
+    background-color: var(--wine-accent);
+    color: var(--cream);
+    cursor: pointer;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.btn:hover {
+    background-color: var(--wine-light);
+    color: var(--wine-darkest);
+    text-shadow: none;
+    box-shadow: var(--crt-glow);
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-secondary {
+    background-color: rgba(18, 5, 9, 0.6);
+    border-color: var(--wine-mid);
+}
+
+.btn-secondary:hover {
+    background-color: var(--wine-mid);
+    color: var(--cream);
+    border-color: var(--wine-light);
+}
+
+.btn-danger {
+    background-color: #58181f;
+    border-color: #ff4757;
+}
+
+.btn-danger:hover {
+    background-color: #ff4757;
+    color: white;
+}
+
+/* ============================================================================
+   TABLE STYLING
+   ============================================================================ */
+
+.table-container {
+    overflow-x: auto;
+    border: 1px solid var(--wine-mid);
+    border-radius: 3px;
+}
+
+.retro-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.retro-table th, .retro-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--wine-mid);
+}
+
+.retro-table th {
+    background-color: var(--wine-dark);
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--cream-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.retro-table tbody tr {
+    background-color: rgba(45, 15, 25, 0.3);
+    transition: var(--transition-smooth);
+}
+
+.retro-table tbody tr:hover {
+    background-color: rgba(139, 30, 63, 0.2);
+}
+
+.retro-table td {
+    color: var(--cream);
+}
+
+/* ============================================================================
+   BADGES & LABELS
+   ============================================================================ */
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    text-transform: uppercase;
+}
+
+.badge-normal {
+    background-color: rgba(92, 24, 42, 0.5);
+    border: 1px solid var(--wine-mid);
+    color: var(--cream);
+}
+
+.badge-urgent {
+    background-color: rgba(196, 69, 105, 0.3);
+    border: 1px solid var(--wine-light);
+    color: var(--wine-glow);
+    animation: pulse-glow 2s infinite;
+}
+
+.badge-critical {
+    background-color: rgba(255, 71, 87, 0.2);
+    border: 1px solid #ff4757;
+    color: #ff4757;
+    animation: flash 1s infinite alternate;
+}
+
+.badge-available {
+    background-color: rgba(46, 213, 115, 0.15);
+    border: 1px solid #2ed573;
+    color: #2ed573;
+}
+
+.badge-dispensed {
+    background-color: rgba(112, 161, 255, 0.15);
+    border: 1px solid #70a1ff;
+    color: #70a1ff;
+}
+
+.badge-expired {
+    background-color: rgba(255, 71, 87, 0.15);
+    border: 1px solid #ff4757;
+    color: #ff4757;
+}
+
+@keyframes flash {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; text-shadow: 0 0 5px #ff4757; }
+}
+
+/* ============================================================================
+   MODALS (POPUP TERMINALS)
+   ============================================================================ */
+
+.modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: rgba(18, 5, 9, 0.85);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition-smooth);
+}
+
+.modal-backdrop.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-panel {
+    background-color: var(--wine-card);
+    border: 3px solid var(--wine-light);
+    width: 100%;
+    max-width: 550px;
+    border-radius: 4px;
+    box-shadow: 0 0 30px rgba(232, 90, 133, 0.25);
+    transform: scale(0.9);
+    transition: var(--transition-smooth);
+}
+
+.modal-backdrop.show .modal-panel {
+    transform: scale(1);
+}
+
+/* ============================================================================
+   LOGIN PAGE SPECIFIC STYLING
+   ============================================================================ */
+
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 20px;
+}
+
+.login-card {
+    background-color: var(--wine-card);
+    border: 2px solid var(--wine-mid);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    box-shadow: var(--crt-glow), inset 0 0 15px rgba(0, 0, 0, 0.6);
+    position: relative;
+}
+
+.login-card::before {
+    content: "[ CLINICAL CONTROL CENTER ]";
+    font-family: var(--font-mono);
+    color: var(--wine-light);
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background-color: var(--wine-darkest);
+    padding: 0 8px;
+    font-size: 1.1rem;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-logo {
+    font-size: 3.5rem;
+    color: var(--wine-glow);
+    margin-bottom: 5px;
+    animation: heartbeat 2s infinite;
+}
+
+.login-header h2 {
+    font-size: 1.8rem;
+}
+
+.login-error {
+    background-color: rgba(255, 71, 87, 0.15);
+    border: 1px solid #ff4757;
+    color: #ff4757;
+    padding: 10px;
+    border-radius: 3px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    display: none;
+    text-align: center;
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ============================================================================
+   DASHBOARD / INVENTORY SUMMARY STYLING
+   ============================================================================ */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 992px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.blood-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .blood-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.blood-card {
+    background-color: rgba(18, 5, 9, 0.4);
+    border: 1px solid var(--wine-mid);
+    border-radius: 4px;
+    padding: 15px;
+    text-align: center;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.blood-card:hover {
+    border-color: var(--wine-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.blood-card-bg-group {
+    font-family: var(--font-mono);
+    font-size: 2.8rem;
+    color: var(--wine-light);
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.blood-card-count {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--cream);
+}
+
+.blood-card-unit-label {
+    font-size: 0.8rem;
+    color: var(--cream-dim);
+    text-transform: uppercase;
+}
+
+.blood-card.low-stock {
+    border-color: var(--wine-glow);
+    background-color: rgba(139, 30, 63, 0.25);
+    animation: pulse-glow 2.5s infinite alternate;
+}
+
+.blood-card.low-stock .blood-card-bg-group {
+    color: var(--wine-glow);
+    text-shadow: var(--crt-glow);
+}
+
+.blood-card.low-stock .blood-card-count {
+    color: var(--wine-glow);
+}
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 5px rgba(232, 90, 133, 0.2);
+    }
+    100% {
+        box-shadow: 0 0 15px rgba(232, 90, 133, 0.5);
+    }
+}
+
+.low-stock-banner {
+    background-color: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    padding: 12px 20px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    animation: flash 1.5s infinite alternate;
+}
+
+.low-stock-banner-icon {
+    font-size: 1.5rem;
+}
+
+/* ============================================================================
+   TRANSACTIONS PAGE DISPENSE WIZARD
+   ============================================================================ */
+
+.wizard-steps {
+    display: flex;
+    border-bottom: 1px solid var(--wine-mid);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+
+.wizard-step {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    color: var(--cream-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wizard-step.active {
+    color: var(--wine-glow);
+    text-shadow: var(--crt-glow);
+}
+
+.wizard-step.completed {
+    color: var(--cream);
+}
+
+.step-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--cream-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+.wizard-step.active .step-circle {
+    border-color: var(--wine-glow);
+    background-color: rgba(139, 30, 63, 0.3);
+}
+
+.wizard-step.completed .step-circle {
+    border-color: var(--cream);
+    background-color: var(--wine-accent);
+}
+
+.search-bar-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.search-bar-row .form-input {
+    flex: 1;
+}
+
+/* Selection lists */
+.selection-list {
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid var(--wine-mid);
+    border-radius: 3px;
+}
+
+.selection-item {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--wine-mid);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selection-item:last-child {
+    border-bottom: none;
+}
+
+.selection-item:hover {
+    background-color: rgba(139, 30, 63, 0.15);
+}
+
+.selection-item.selected {
+    background-color: var(--wine-accent);
+    border-color: var(--wine-light);
+}
+
+.selection-item-name {
+    font-weight: 500;
+}
+
+.selection-item-details {
+    font-size: 0.85rem;
+    color: var(--cream-dim);
+}
+
+.selection-item.selected .selection-item-details {
+    color: var(--cream);
+}
+
+/* ============================================================================
+   POLLING REAL-TIME ALERTS PANEL
+   ============================================================================ */
+
+.log-terminal {
+    background-color: rgba(18, 5, 9, 0.7);
+    border: 1px solid var(--wine-mid);
+    border-radius: 4px;
+    padding: 15px;
+    height: 180px;
+    overflow-y: auto;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.log-line {
+    display: flex;
+    gap: 10px;
+}
+
+.log-time {
+    color: var(--wine-light);
+}
+
+.log-msg-success {
+    color: #2ed573;
+}
+
+.log-msg-warning {
+    color: var(--gold);
+}
+
+.log-msg-info {
+    color: var(--cream-dim);
+}
