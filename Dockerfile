@@ -1,9 +1,9 @@
 # ============================================================================
 # Hospital Blood Bank Automation System — Docker Deployment
-# Base: debian:slim | Exposed Port: 8888
+# Base: debian:bookworm-slim | Exposed Port: 8888
 # ============================================================================
 
-FROM debian:slim
+FROM debian:bookworm-slim
 
 # 1. Install required compiler toolchain and library dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
